@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'ui/design.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/kost_provider.dart';
@@ -13,8 +13,8 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
-      statusBarColor: Color(0xFF1B5E20),
-      statusBarIconBrightness: Brightness.light,
+      statusBarColor: Design.paper,
+      statusBarIconBrightness: Brightness.dark,
     ),
   );
   runApp(const KostinApp());
@@ -32,72 +32,12 @@ class KostinApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Kost.in UNP',
         debugShowCheckedModeBanner: false,
-        theme: _buildTheme(),
+        theme: Design.theme,
         home: const MainShell(),
       ),
     );
   }
-
-  ThemeData _buildTheme() {
-    const primaryGreen = Color(0xFF1B5E20);
-    const accentYellow = Color(0xFFFFD700);
-
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: primaryGreen,
-        primary: primaryGreen,
-        secondary: accentYellow,
-        surface: Colors.white,
-      ),
-      textTheme: GoogleFonts.poppinsTextTheme(),
-      appBarTheme: AppBarTheme(
-        backgroundColor: primaryGreen,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        titleTextStyle: GoogleFonts.poppins(
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: primaryGreen,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      ),
-      chipTheme: ChipThemeData(
-        backgroundColor: Colors.grey[100],
-        selectedColor: primaryGreen,
-        labelStyle: GoogleFonts.poppins(fontSize: 12),
-      ),
-      sliderTheme: const SliderThemeData(
-        activeTrackColor: primaryGreen,
-        thumbColor: primaryGreen,
-        inactiveTrackColor: Color(0xFFB0BEC5),
-      ),
-      // This is the theme of your application.
-      //
-      // TRY THIS: Try running your application with "flutter run". You'll see
-      // the application has a purple toolbar. Then, without quitting the app,
-      // try changing the seedColor in the colorScheme below to Colors.green
-      // and then invoke "hot reload" (save your changes or press the "hot
-      // reload" button in a Flutter-supported IDE, or press "r" if you used
-      // the command line to start the app).
-      //
-      // Notice that the counter didn't reset back to zero; the application
-      // state is not lost during the reload. To reset the state, use hot
-      // restart instead.
-      //
-      // This works for code too, not just values: Most code changes can be
-      // tested with just a hot reload.
-    );
-  }
 }
-
-// ── Main Shell (Bottom Navigation) ───────────────────────────────────────────
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -118,7 +58,8 @@ class _MainShellState extends State<MainShell> {
 
   static const _navItems = [
     BottomNavigationBarItem(
-      icon: Icon(Icons.home_rounded),
+      icon: Icon(Icons.home_outlined),
+      activeIcon: Icon(Icons.home_rounded),
       label: 'Beranda',
     ),
     BottomNavigationBarItem(
@@ -126,11 +67,13 @@ class _MainShellState extends State<MainShell> {
       label: 'Cari',
     ),
     BottomNavigationBarItem(
-      icon: Icon(Icons.favorite_rounded),
+      icon: Icon(Icons.favorite_border),
+      activeIcon: Icon(Icons.favorite_rounded),
       label: 'Favorit',
     ),
     BottomNavigationBarItem(
-      icon: Icon(Icons.info_rounded),
+      icon: Icon(Icons.info_outline),
+      activeIcon: Icon(Icons.info_rounded),
       label: 'Tentang',
     ),
   ];
@@ -147,30 +90,23 @@ class _MainShellState extends State<MainShell> {
   }
 
   Widget _buildBottomNav() {
-    return Container(
-      decoration: BoxDecoration(
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 12,
-            offset: const Offset(0, -3),
-          ),
-        ],
-      ),
-      child: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (i) => setState(() => _currentIndex = i),
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
-        selectedItemColor: const Color(0xFF1B5E20),
-        unselectedItemColor: Colors.grey,
-        selectedLabelStyle: GoogleFonts.poppins(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
-        unselectedLabelStyle: GoogleFonts.poppins(fontSize: 11),
-        items: _navItems,
-      ),
-    );
+    return DecoratedBox(
+        decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: Design.line))),
+        child: BottomNavigationBar(
+            elevation: 0,
+            currentIndex: _currentIndex,
+            onTap: (i) {
+              FocusManager.instance.primaryFocus?.unfocus();
+              setState(() => _currentIndex = i);
+            },
+            type: BottomNavigationBarType.fixed,
+            backgroundColor: Colors.white,
+            selectedItemColor: Design.green,
+            unselectedItemColor: Design.muted,
+            selectedFontSize: 12,
+            selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),
+            unselectedFontSize: 12,
+            items: _navItems));
   }
 }

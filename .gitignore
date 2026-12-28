@@ -77,3 +77,8 @@ coverage/
 backups/
 google-services.json
 GoogleService-Info.plist
+
+# Unpublished property source material and local release audit
+/docs/**/*.pdf
+/docs/*.pdf
+/docs/release-v2.0.0-checkpoint.md

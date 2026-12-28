@@ -1,5 +1,39 @@
 import 'dart:convert';
 
+class PropertyContact {
+  const PropertyContact({required this.label, required this.number});
+
+  final String label;
+  final String number;
+}
+
+class FacilityGroup {
+  const FacilityGroup({required this.label, required this.items});
+
+  final String label;
+  final List<String> items;
+}
+
+class KostPresentationData {
+  const KostPresentationData({
+    required this.priceLabel,
+    this.monthlyPriceMinimum,
+    this.monthlyPriceMaximum,
+    required this.distanceLabel,
+    required this.contacts,
+    required this.mapsUrl,
+    required this.facilityGroups,
+  });
+
+  final String priceLabel;
+  final double? monthlyPriceMinimum;
+  final double? monthlyPriceMaximum;
+  final String distanceLabel;
+  final List<PropertyContact> contacts;
+  final String mapsUrl;
+  final List<FacilityGroup> facilityGroups;
+}
+
 class KostModel {
   final int? id;
   final String nama;
@@ -14,6 +48,7 @@ class KostModel {
   final double rating;
   final String deskripsi;
   final bool isFavorit;
+  final KostPresentationData? presentation;
 
   const KostModel({
     this.id,
@@ -29,6 +64,7 @@ class KostModel {
     required this.rating,
     required this.deskripsi,
     this.isFavorit = false,
+    this.presentation,
   });
 
   // ── Serialisasi ──────────────────────────────────────────────────────────
@@ -51,7 +87,10 @@ class KostModel {
     };
   }
 
-  factory KostModel.fromMap(Map<String, dynamic> map) {
+  factory KostModel.fromMap(
+    Map<String, dynamic> map, {
+    KostPresentationData? presentation,
+  }) {
     return KostModel(
       id: map['id'] as int?,
       nama: map['nama'] as String,
@@ -68,6 +107,7 @@ class KostModel {
       rating: (map['rating'] as num).toDouble(),
       deskripsi: map['deskripsi'] as String,
       isFavorit: (map['is_favorit'] as int? ?? 0) == 1,
+      presentation: presentation,
     );
   }
 
@@ -85,6 +125,7 @@ class KostModel {
     double? rating,
     String? deskripsi,
     bool? isFavorit,
+    KostPresentationData? presentation,
   }) {
     return KostModel(
       id: id ?? this.id,
@@ -100,29 +141,28 @@ class KostModel {
       rating: rating ?? this.rating,
       deskripsi: deskripsi ?? this.deskripsi,
       isFavorit: isFavorit ?? this.isFavorit,
+      presentation: presentation ?? this.presentation,
     );
   }
 
   // ── Helpers ──────────────────────────────────────────────────────────────
 
-  /// Harga terformat, mis. "Rp 500.000 / bulan"
-  String get hargaFormatted {
-    final formatted = harga
-        .toInt()
-        .toString()
-        .replaceAllMapped(
-          RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
-          (m) => '${m[1]}.',
-        );
-    return 'Rp $formatted / bulan';
-  }
+  double? get hargaBulananMinimum =>
+      presentation?.monthlyPriceMinimum ?? (harga > 0 ? harga : null);
 
-  /// Jarak terformat, mis. "1.2 km" atau "800 m"
+  double? get hargaBulananMaksimum =>
+      presentation?.monthlyPriceMaximum ?? (harga > 0 ? harga : null);
+
+  String get hargaFormatted =>
+      presentation?.priceLabel ??
+      (harga > 0 ? 'Rp ${formatRupiah(harga)} / bulan' : 'Hubungi pemilik');
+
   String get jarakFormatted {
-    if (jarak < 1.0) {
-      return '${(jarak * 1000).toInt()} m';
-    }
-    return '${jarak.toStringAsFixed(1)} km';
+    if (presentation != null) return presentation!.distanceLabel;
+    final distance = jarak < 1.0
+        ? '${(jarak * 1000).toInt()} m'
+        : '${jarak.toStringAsFixed(1)} km';
+    return '± $distance dari UNP (garis lurus)';
   }
 
   /// Label tipe kapital, mis. "Putra"
@@ -134,6 +174,8 @@ class KostModel {
         return 'Putri';
       case 'campur':
         return 'Campur';
+      case 'belum_dikonfirmasi':
+        return 'Belum dikonfirmasi';
       default:
         return tipe;
     }
@@ -150,3 +192,8 @@ class KostModel {
   @override
   int get hashCode => id.hashCode;
 }
+
+String formatRupiah(num value) => value
+    .toInt()
+    .toString()
+    .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (m) => '${m[1]}.');

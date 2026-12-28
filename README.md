@@ -1,43 +1,52 @@
-# KOS TIN UNP
+# Kost.in UNP
 
-A boarding-house directory for students searching around Universitas Negeri Padang. Listings are seeded into a local SQLite database rather than fetched from a live rental service.
+<img src="assets/brand/rumah.png" width="72" height="72" alt="Kost.in UNP house icon">
 
-## Technology stack
+Kost.in UNP is an independent student project for exploring boarding houses around Universitas Negeri Padang. The Android app bundles ten property profiles and photos. It is not an official university application.
 
-![Flutter](https://img.shields.io/badge/Flutter-a74c29?style=flat) ![Dart](https://img.shields.io/badge/Dart-a74c29?style=flat) ![Provider](https://img.shields.io/badge/Provider-a74c29?style=flat) ![SQLite](https://img.shields.io/badge/SQLite-a74c29?style=flat) ![sqflite](https://img.shields.io/badge/sqflite-a74c29?style=flat)
+## What you can do
 
-## What the app does
+- Search by name or address and filter by category, monthly budget, distance and facilities.
+- Compare listed rental terms, inspect photos at full size and save favorites on your device.
+- Open WhatsApp or Google Maps from a property detail page. Messages are never sent automatically.
 
-- Search by listing name or address.
-- Filter by price, distance, accommodation type and facilities.
-- Open listing details and keep favorites. The contact sheet is a UI only; its buttons do not place calls or send messages.
+## Architecture and limitations
 
-## Architecture and project structure
+Flutter and Dart render a Material interface. A shared Provider connects the screens to a local SQLite service. Listing presentation data and JPEGs ship with the app; SQLite preserves favorite selections across restarts. Browsing does not require an account or a server. External links require a compatible handler and may require connectivity.
 
-`lib/models/` defines the listing record. `lib/services/database_service.dart` creates and seeds SQLite. `lib/providers/kost_provider.dart` manages listing, filter and favorite state; `lib/screens/` holds the directory, search, detail and favorite views.
+The catalog is a snapshot, not a verification or availability service. Distances are approximate, not route lengths. Confirm current rental terms directly with the listed contact.
+
+## Private source snapshot
+
+The complete v2.0.0 app and APK remain internal. Property photos, the contact-bearing catalog, its regression fixtures, and review screenshots are not included in this Git snapshot pending storage permission. A fresh clone alone cannot build the full app. The commands below apply to the maintainer’s complete, authorized workspace; no APK or catalog download is offered.
 
 ## Run locally
 
-Use a Flutter SDK with Dart `^3.6.2` and the tooling for your target device. With access to this private repository:
+With access to this repository, a configured Flutter SDK, Android SDK and a connected Android device or emulator:
 
-```bash
-gh repo clone simplewebid/KOSTIN-UNP
+```sh
+git clone https://github.com/simplewebid/KOSTIN-UNP.git
 cd KOSTIN-UNP
 flutter pub get
-flutter devices
-flutter run -d linux
+flutter run
 ```
 
-## Environment
+## Validate and build
 
-No server credentials are needed. The database is created on first use. The About screen can receive an approved public contact via `--dart-define=PUBLIC_CONTACT=<public-contact>`.
+```sh
+flutter analyze
+flutter test
+flutter build apk --release
+```
 
-## Platforms
+On success, Flutter writes `build/app/outputs/flutter-apk/app-release.apk`. The current Gradle release configuration selects the debug signing key; this is not production signing.
 
-Android and iOS runners are present, with SQLite FFI initialization for Linux, macOS and Windows. A web scaffold exists, but the database service has no web storage adapter; use a native target.
+## GitHub Release downloads
 
-## Development status
+No v2.0.0 APK download is offered by this README. If an approved release is published, use the repository's **Releases** section and compare the downloaded file's SHA-256 with the value in the release notes before installing.
 
-The package declares version `1.0.0+1`. This is a source snapshot, not a verified release; no new build or test run was performed for publication.
+## Developer
 
-**Developer:** Afriansyah
+Afriansyah · Electrical Engineering Education · Universitas Negeri Padang
+
+[Website](https://afriansyah.me) · [GitHub](https://github.com/simplewebid)

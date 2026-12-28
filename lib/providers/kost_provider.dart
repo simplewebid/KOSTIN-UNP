@@ -16,10 +16,11 @@ class KostProvider extends ChangeNotifier {
   String _searchQuery = '';
 
   // Filter state
-  double _maxHarga = 1000000;
+  double _maxHarga = 5000000;
   String _filterTipe = 'semua'; // 'semua' | 'putra' | 'putri' | 'campur'
-  double _maxJarak = 5.0;
+  double _maxJarak = 15.0;
   List<String> _filterFasilitas = [];
+  bool _includeUnknownPrices = true;
 
   // ── Getters ───────────────────────────────────────────────────────────────
 
@@ -31,6 +32,7 @@ class KostProvider extends ChangeNotifier {
   String get filterTipe => _filterTipe;
   double get maxJarak => _maxJarak;
   List<String> get filterFasilitas => _filterFasilitas;
+  bool get includeUnknownPrices => _includeUnknownPrices;
 
   int get totalKost => _allKosts.length;
   int get totalFavorit => _favorits.length;
@@ -91,6 +93,11 @@ class KostProvider extends ChangeNotifier {
     _applyFilters();
   }
 
+  void setIncludeUnknownPrices(bool value) {
+    _includeUnknownPrices = value;
+    _applyFilters();
+  }
+
   void toggleFilterFasilitas(String fasilitas) {
     if (_filterFasilitas.contains(fasilitas)) {
       _filterFasilitas.remove(fasilitas);
@@ -101,20 +108,22 @@ class KostProvider extends ChangeNotifier {
   }
 
   void resetFilters() {
-    _maxHarga = 1000000;
+    _maxHarga = 5000000;
     _filterTipe = 'semua';
-    _maxJarak = 5.0;
+    _maxJarak = 15.0;
     _filterFasilitas = [];
+    _includeUnknownPrices = true;
     _searchQuery = '';
     _filteredKosts = List.from(_allKosts);
     notifyListeners();
   }
 
   bool get isFilterActive =>
-      _maxHarga < 1000000 ||
+      _maxHarga < 5000000 ||
       _filterTipe != 'semua' ||
-      _maxJarak < 5.0 ||
-      _filterFasilitas.isNotEmpty;
+      _maxJarak < 15.0 ||
+      _filterFasilitas.isNotEmpty ||
+      !_includeUnknownPrices;
 
   // ── Internal filter logic ─────────────────────────────────────────────────
 
@@ -129,7 +138,12 @@ class KostProvider extends ChangeNotifier {
       }
 
       // Harga
-      if (kost.harga > _maxHarga) return false;
+      final monthlyPrice = kost.hargaBulananMinimum;
+      if (monthlyPrice == null) {
+        if (!_includeUnknownPrices) return false;
+      } else if (monthlyPrice > _maxHarga) {
+        return false;
+      }
 
       // Tipe
       if (_filterTipe != 'semua' && kost.tipe != _filterTipe) return false;
@@ -140,7 +154,11 @@ class KostProvider extends ChangeNotifier {
       // Fasilitas (harus punya SEMUA fasilitas yang dipilih)
       if (_filterFasilitas.isNotEmpty) {
         for (final f in _filterFasilitas) {
-          if (!kost.fasilitas.contains(f)) return false;
+          if (!kost.fasilitas.any(
+            (value) => value.toLowerCase().contains(f.toLowerCase()),
+          )) {
+            return false;
+          }
         }
       }
 
